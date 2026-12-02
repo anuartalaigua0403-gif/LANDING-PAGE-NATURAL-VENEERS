@@ -70,7 +70,21 @@ function ProductCard({ product, index }: { product: (typeof PRODUCTS)[0]; index:
         <div className="w-8 h-px bg-gold mb-4 group-hover:w-16 transition-all duration-500" />
         <h3 className="font-display text-xl text-cream mb-3 tracking-wide">{title}</h3>
         <p className="font-body text-sm text-mist/60 leading-relaxed">{desc}</p>
+        <span className="mt-5 inline-flex items-center gap-2 font-body text-[10px] tracking-[0.2em] uppercase text-gold/80 group-hover:text-gold transition-colors duration-300">
+          {lang === 'es' ? 'Ver trabajos' : 'See our work'}
+          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden>
+            <path d="M2 8L8 2M3.5 2H8v4.5" fill="none" stroke="currentColor" strokeWidth="1.2" />
+          </svg>
+        </span>
       </div>
+      {/* Toda la tarjeta abre la Biblioteca de trabajos en una pestaña nueva */}
+      <a
+        href={`/biblioteca#${product.id}`}
+        target="_blank"
+        rel="noopener"
+        aria-label={`${title} — ${lang === 'es' ? 'ver biblioteca de trabajos (abre en una pestaña nueva)' : 'see work library (opens in a new tab)'}`}
+        className="absolute inset-0 z-30 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gold"
+      />
     </motion.div>
   )
 }

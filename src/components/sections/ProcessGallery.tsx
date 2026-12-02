@@ -23,6 +23,7 @@ export default function ProcessGallery({
   number,
   photos,
   labels,
+  startIndex = 0,
 }: {
   open: boolean
   onClose: () => void
@@ -30,6 +31,8 @@ export default function ProcessGallery({
   number: string
   photos: GalleryPhoto[]
   labels: { close: string; prev: string; next: string; photo: string }
+  /** Foto con la que se abre (por defecto la primera) */
+  startIndex?: number
 }) {
   const [[index, dir], setState] = useState<[number, number]>([0, 0])
   const [mounted, setMounted] = useState(false)
@@ -42,10 +45,10 @@ export default function ProcessGallery({
     [photos.length],
   )
 
-  // Al abrir: volver a la primera foto, bloquear el scroll y enfocar "cerrar"
+  // Al abrir: ir a la foto elegida, bloquear el scroll y enfocar "cerrar"
   useEffect(() => {
     if (!open) return
-    setState([0, 0])
+    setState([Math.min(Math.max(startIndex, 0), photos.length - 1), 0])
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const t = window.setTimeout(() => closeRef.current?.focus(), 50)
@@ -53,7 +56,7 @@ export default function ProcessGallery({
       document.body.style.overflow = prev
       window.clearTimeout(t)
     }
-  }, [open])
+  }, [open, startIndex, photos.length])
 
   useEffect(() => {
     if (!open) return
@@ -65,6 +68,14 @@ export default function ProcessGallery({
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose, go])
+
+  // Mantener visible la miniatura activa cuando hay muchas fotos
+  useEffect(() => {
+    if (!open) return
+    document
+      .querySelector<HTMLElement>('[data-thumb-active="true"]')
+      ?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })
+  }, [open, index])
 
   const onDragEnd = (_: unknown, info: PanInfo) => {
     if (info.offset.x < -70) go(1)
@@ -157,7 +168,8 @@ export default function ProcessGallery({
           <div className="px-5 sm:px-8 pb-5 sm:pb-6 pt-2" onClick={(e) => e.stopPropagation()}>
             <p className="font-body text-xs sm:text-sm text-mist/80 text-center mb-4 min-h-[1.25rem]">{photo.alt}</p>
             {photos.length > 1 && (
-              <div className="flex justify-center gap-2 sm:gap-3 overflow-x-auto">
+              <div className="overflow-x-auto pb-1">
+                <div className="flex gap-2 sm:gap-3 w-max mx-auto">
                 {photos.map((p, i) => (
                   <button
                     key={p.src}
@@ -165,6 +177,7 @@ export default function ProcessGallery({
                     onClick={() => setState([i, i > index ? 1 : -1])}
                     aria-label={`${labels.photo} ${i + 1}`}
                     aria-current={i === index}
+                    data-thumb-active={i === index}
                     className={`relative shrink-0 w-16 h-12 sm:w-20 sm:h-14 overflow-hidden border transition-all duration-300 ${
                       i === index ? 'border-gold opacity-100' : 'border-gold/15 opacity-50 hover:opacity-90'
                     }`}
@@ -172,6 +185,7 @@ export default function ProcessGallery({
                     <Image src={p.src} alt="" fill sizes="80px" className="object-cover" />
                   </button>
                 ))}
+                </div>
               </div>
             )}
           </div>
