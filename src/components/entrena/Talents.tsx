@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, type ReactNode } from 'react'
-import { AnimatePresence, motion, type PanInfo } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 
 const ease = [0.16, 1, 0.3, 1] as const
 
@@ -17,7 +17,6 @@ interface Talent {
   role: string
   label: string
   photo: { src: string; alt: string }
-  collage?: { src: string; alt: string }[]
   badge: { value: string; label: string }
   bio: ReactNode
   listTitle: string
@@ -57,10 +56,6 @@ function buildTalents(international: TrainingItem[]): Talent[] {
       role: 'Ceramista · Directora de Operaciones',
       label: 'Ceramista Natural Veneers',
       photo: { src: '/img/training/keidy-pertuz-retrato.jpg', alt: 'Keidy Pertuz — Ceramista y Directora de Operaciones de Natural Veneers' },
-      collage: [
-        { src: '/img/training/keidy-pertuz-taller.jpg', alt: 'Keidy Pertuz trabajando una restauración cerámica en el laboratorio' },
-        { src: '/img/training/keidy-pertuz-detalle.jpg', alt: 'Keidy Pertuz revisando a contraluz una carilla cerámica' },
-      ],
       badge: { value: '8+', label: 'Años en Cerámica' },
       bio: (
         <>
@@ -89,132 +84,110 @@ function buildTalents(international: TrainingItem[]): Talent[] {
 
 export default function Talents({ international }: { international: TrainingItem[] }) {
   const talents = buildTalents(international)
-  const [[index, dir], setState] = useState<[number, number]>([0, 0])
-  const go = (i: number) => setState([(i + talents.length) % talents.length, i > index ? 1 : -1])
-  const t = talents[index]
-
-  const onDragEnd = (_: unknown, info: PanInfo) => {
-    if (info.offset.x < -80) go(index + 1)
-    else if (info.offset.x > 80) go(index - 1)
-  }
+  const [open, setOpen] = useState<string | null>(null)
+  const toggle = (id: string) => setOpen((o) => (o === id ? null : id))
 
   return (
-    <section className="py-32 px-6 bg-jet/20 border-y border-gold/10 overflow-hidden" aria-roledescription="carousel" aria-label="Conoce nuestros talentos">
+    <section className="py-32 px-6 bg-jet/20 border-y border-gold/10" aria-label="Conoce nuestros talentos">
       <div className="max-w-7xl mx-auto">
-        {/* Encabezado + selector */}
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-8 mb-16">
-          <div>
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-8 h-px bg-gold" />
-              <span className="font-body text-xs tracking-[0.25em] text-gold uppercase">Conoce nuestros talentos</span>
-            </div>
-            <h2 className="font-display text-4xl md:text-5xl text-cream leading-tight">
-              Las manos detrás de <span className="text-gold">cada carilla</span>
-            </h2>
+        <div className="mb-16">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-8 h-px bg-gold" />
+            <span className="font-body text-xs tracking-[0.25em] text-gold uppercase">Conoce nuestros talentos</span>
           </div>
-          <div className="flex items-center gap-3">
-            {talents.map((p, i) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => go(i)}
-                aria-current={i === index}
-                className={`font-body text-xs tracking-widest uppercase px-4 py-2.5 border transition-colors duration-300 ${
-                  i === index ? 'border-gold text-gold bg-gold/10' : 'border-gold/20 text-mist hover:border-gold/60 hover:text-gold'
-                }`}
-              >
-                {p.name}
-              </button>
-            ))}
-            <div className="flex items-center gap-2 ml-2">
-              <button type="button" onClick={() => go(index - 1)} aria-label="Talento anterior" className="w-10 h-10 grid place-items-center border border-gold/30 text-gold hover:bg-gold/10 transition-colors">‹</button>
-              <button type="button" onClick={() => go(index + 1)} aria-label="Siguiente talento" className="w-10 h-10 grid place-items-center border border-gold/30 text-gold hover:bg-gold/10 transition-colors">›</button>
-            </div>
-          </div>
+          <h2 className="font-display text-4xl md:text-5xl text-cream leading-tight mb-4">
+            Las manos detrás de <span className="text-gold">cada carilla</span>
+          </h2>
+          <p className="font-body text-mist/70 max-w-xl">Toca cada perfil para conocer su trayectoria.</p>
         </div>
 
-        <AnimatePresence mode="wait" custom={dir} initial={false}>
-          <motion.div
-            key={t.id}
-            custom={dir}
-            initial={{ opacity: 0, x: dir >= 0 ? 60 : -60 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: dir >= 0 ? -60 : 60 }}
-            transition={{ duration: 0.6, ease }}
-            drag="x"
-            dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={0.15}
-            onDragEnd={onDragEnd}
-            className="grid md:grid-cols-2 gap-16 lg:gap-24 items-center cursor-grab active:cursor-grabbing"
-            role="group"
-            aria-roledescription="slide"
-            aria-label={`${index + 1} de ${talents.length}: ${t.name}`}
-          >
-            {/* Retrato (con collage si aplica) */}
-            <div className="relative w-full max-w-md mx-auto md:max-w-none">
-              <div className="relative aspect-[2/3] w-full bg-void border border-gold/20 overflow-hidden">
-                <img src={t.photo.src} alt={t.photo.alt} width={1024} height={1536} loading="lazy" draggable={false} className="w-full h-full object-cover object-center" />
-                <div className="absolute top-0 left-0 w-12 h-12 border-t-2 border-l-2 border-gold" />
-                <div className="absolute bottom-0 right-0 w-12 h-12 border-b-2 border-r-2 border-gold" />
-              </div>
-              {t.collage?.map((c, i) => (
-                <motion.div
-                  key={c.src}
-                  className={`absolute w-24 sm:w-36 lg:w-44 aspect-square border border-gold/40 bg-void shadow-2xl overflow-hidden ${
-                    i === 0 ? '-left-3 sm:-left-8 top-[12%]' : '-left-3 sm:-left-8 bottom-[18%]'
-                  }`}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.3 + i * 0.15, duration: 0.6, ease }}
-                >
-                  <img src={c.src} alt={c.alt} width={640} height={640} loading="lazy" draggable={false} className="w-full h-full object-cover" />
-                </motion.div>
-              ))}
-              <motion.div
-                className="absolute -bottom-6 -right-2 sm:-right-6 md:-right-8 bg-void border border-gold/30 p-5 backdrop-blur-sm"
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.4, duration: 0.6, ease: [0.34, 1.56, 0.64, 1] as const }}
+        <div className="grid md:grid-cols-2 gap-12 lg:gap-16 items-start">
+          {talents.map((t, i) => {
+            const isOpen = open === t.id
+            const panelId = `talento-${t.id}`
+            return (
+              <motion.article
+                key={t.id}
+                initial={{ opacity: 0, y: 32 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-80px' }}
+                transition={{ duration: 0.8, ease, delay: i * 0.12 }}
               >
-                <div className="font-display text-3xl text-gold leading-none mb-1">{t.badge.value}</div>
-                <div className="font-body text-[10px] tracking-widest text-mist/60 uppercase">{t.badge.label}</div>
-              </motion.div>
-            </div>
-
-            {/* Biografía */}
-            <div>
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-8 h-px bg-gold" />
-                <span className="font-body text-xs tracking-[0.25em] text-gold uppercase">{t.label}</span>
-              </div>
-              <h3 className="font-display text-4xl md:text-5xl text-cream mb-1">{t.name}</h3>
-              <p className="font-body text-sm text-gold/65 tracking-[0.15em] uppercase mb-8">{t.role}</p>
-              {t.bio}
-              <h4 className="font-body text-xs tracking-[0.2em] text-gold/55 uppercase mb-5">{t.listTitle}</h4>
-              <div className="space-y-5">
-                {t.list.map((item) => (
-                  <div key={item.country} className="flex items-start gap-4 border-l-2 border-gold/20 pl-5 hover:border-gold/50 transition-colors duration-300">
-                    <span className="text-2xl mt-0.5">{item.flag}</span>
-                    <div>
-                      <div className="font-body text-sm text-cream font-medium mb-1">{item.country}</div>
-                      <div className="font-body text-xs text-mist/40 leading-relaxed">{item.desc}</div>
+                <button
+                  type="button"
+                  onClick={() => toggle(t.id)}
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                  className="group block w-full text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
+                >
+                  <div className="relative aspect-[4/5] w-full bg-void border border-gold/20 overflow-hidden">
+                    <img
+                      src={t.photo.src}
+                      alt={t.photo.alt}
+                      width={1024}
+                      height={1536}
+                      loading="lazy"
+                      className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-void via-void/20 to-transparent" />
+                    <div className="absolute top-0 left-0 w-12 h-12 border-t-2 border-l-2 border-gold" />
+                    <div className="absolute top-5 right-5 bg-void/80 border border-gold/30 px-4 py-3 backdrop-blur-sm text-right">
+                      <div className="font-display text-2xl text-gold leading-none mb-1">{t.badge.value}</div>
+                      <div className="font-body text-[9px] tracking-widest text-mist/70 uppercase">{t.badge.label}</div>
+                    </div>
+                    <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
+                      <span className="font-body text-[10px] tracking-[0.25em] text-gold uppercase">{t.label}</span>
+                      <h3 className="font-display text-3xl sm:text-4xl text-cream mt-2 mb-1">{t.name}</h3>
+                      <p className="font-body text-xs sm:text-sm text-gold/75 tracking-[0.15em] uppercase">{t.role}</p>
                     </div>
                   </div>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-        </AnimatePresence>
+                  <div
+                    className={`flex items-center justify-between gap-4 border border-t-0 px-6 py-4 transition-colors duration-300 ${
+                      isOpen ? 'border-gold bg-gold/10' : 'border-gold/30 group-hover:border-gold group-hover:bg-gold/5'
+                    }`}
+                  >
+                    <span className="font-body text-xs tracking-[0.2em] uppercase text-gold">
+                      {isOpen ? 'Ocultar trayectoria' : 'Conocer su trayectoria'}
+                    </span>
+                    <span className={`text-gold text-xl leading-none transition-transform duration-300 ${isOpen ? 'rotate-45' : ''}`} aria-hidden>
+                      +
+                    </span>
+                  </div>
+                </button>
 
-        {/* Indicador */}
-        <div className="flex justify-center gap-3 mt-16">
-          {talents.map((p, i) => (
-            <button key={p.id} type="button" onClick={() => go(i)} aria-label={`Ver a ${p.name}`} className={`h-[2px] transition-all duration-500 ${i === index ? 'w-12 bg-gold' : 'w-6 bg-cream/25'}`}>
-              <span className="sr-only">{p.name}</span>
-            </button>
-          ))}
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      id={panelId}
+                      key="panel"
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.5, ease }}
+                      className="overflow-hidden"
+                    >
+                      <div className="pt-8">
+                        {t.bio}
+                        <h4 className="font-body text-xs tracking-[0.2em] text-gold/55 uppercase mb-5">{t.listTitle}</h4>
+                        <div className="space-y-5">
+                          {t.list.map((item) => (
+                            <div key={item.country} className="flex items-start gap-4 border-l-2 border-gold/20 pl-5 hover:border-gold/50 transition-colors duration-300">
+                              <span className="text-2xl mt-0.5">{item.flag}</span>
+                              <div>
+                                <div className="font-body text-sm text-cream font-medium mb-1">{item.country}</div>
+                                <div className="font-body text-xs text-mist/40 leading-relaxed">{item.desc}</div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.article>
+            )
+          })}
         </div>
-        <p className="md:hidden text-center font-body text-[10px] tracking-widest text-mist/50 uppercase mt-4">Desliza para conocer más</p>
       </div>
     </section>
   )
