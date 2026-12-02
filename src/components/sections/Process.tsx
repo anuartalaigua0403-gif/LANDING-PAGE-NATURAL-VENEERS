@@ -1,17 +1,23 @@
 'use client'
 
 import Image from 'next/image'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { motion, useInView } from 'framer-motion'
 import { useT } from '@/hooks/useLanguage'
 import { ui, PROCESS_STEPS } from '@/lib/translations'
 import { useLanguage } from '@/hooks/useLanguage'
+import ProcessGallery from './ProcessGallery'
 
 export default function Process() {
   const T = useT()
   const { lang } = useLanguage()
   const ref = useRef<HTMLDivElement>(null)
   const inView = useInView(ref, { once: true, margin: '-10%' })
+  const [openStep, setOpenStep] = useState<number | null>(null)
+  const es = lang === 'es'
+  const labels = es
+    ? { close: 'Cerrar galería', prev: 'Foto anterior', next: 'Foto siguiente', photo: 'Foto', view: 'Ver galería', photos: 'fotos' }
+    : { close: 'Close gallery', prev: 'Previous photo', next: 'Next photo', photo: 'Photo', view: 'View gallery', photos: 'photos' }
 
   return (
     <section id="process" className="py-32 px-6 bg-jet">
@@ -67,14 +73,20 @@ export default function Process() {
                   <div className="hidden md:block absolute top-24 left-full w-8 h-px bg-gold/20 z-10" />
                 )}
 
-                {/* Image */}
-                <div className="relative h-52 mb-6 overflow-hidden">
+                {/* Image (abre la galería del paso) */}
+                <button
+                  type="button"
+                  onClick={() => setOpenStep(i)}
+                  aria-haspopup="dialog"
+                  aria-label={`${labels.view}: ${title}`}
+                  className="group relative block w-full h-52 mb-6 overflow-hidden text-left cursor-zoom-in focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                >
                   <Image
                     src={step.image}
                     alt={title}
                     fill
                     sizes="(max-width: 768px) 100vw, 33vw"
-                    className="object-cover"
+                    className="object-cover transition-transform duration-700 group-hover:scale-105"
                     style={step.focus ? { objectPosition: step.focus } : undefined}
                   />
                   <div
@@ -84,7 +96,14 @@ export default function Process() {
                   <div className="absolute bottom-4 left-4 font-display text-5xl text-gold/40 font-bold">
                     {step.number}
                   </div>
-                </div>
+                  <span className="absolute bottom-4 right-4 inline-flex items-center gap-2 bg-void/75 border border-gold/40 px-3 py-1.5 backdrop-blur-sm font-body text-[10px] tracking-[0.2em] uppercase text-gold transition-colors duration-300 group-hover:bg-gold group-hover:text-void">
+                    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden>
+                      <rect x="0.75" y="2.75" width="8.5" height="8.5" fill="none" stroke="currentColor" strokeWidth="1.2" />
+                      <path d="M3 0.75h8.25V9" fill="none" stroke="currentColor" strokeWidth="1.2" />
+                    </svg>
+                    {(step.gallery?.length ?? 1)} {labels.photos}
+                  </span>
+                </button>
 
                 <div className="w-8 h-px bg-gold mb-4" />
                 <h3 className="font-display text-2xl text-cream mb-3">{title}</h3>
@@ -94,6 +113,25 @@ export default function Process() {
           })}
         </div>
       </div>
+
+      {PROCESS_STEPS.map((step, i) => {
+        const title = es ? step.titleEs : step.titleEn
+        const photos = (step.gallery ?? [{ src: step.image, altEs: step.titleEs, altEn: step.titleEn }]).map((g) => ({
+          src: g.src,
+          alt: es ? g.altEs : g.altEn,
+        }))
+        return (
+          <ProcessGallery
+            key={step.number}
+            open={openStep === i}
+            onClose={() => setOpenStep(null)}
+            title={title}
+            number={step.number}
+            photos={photos}
+            labels={labels}
+          />
+        )
+      })}
     </section>
   )
 }
