@@ -1,12 +1,12 @@
 'use client'
 
-import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useLanguage } from '@/hooks/useLanguage'
 import { LIBRARY, type LibrarySection } from '@/lib/biblioteca'
 import ProcessGallery from '@/components/sections/ProcessGallery'
+import LibraryRow from './LibraryRow'
 
 const ease = [0.16, 1, 0.3, 1] as const
 
@@ -22,22 +22,34 @@ export default function Library() {
     ? {
         label: 'Natural Veneers · Portafolio',
         title: 'Biblioteca de trabajos',
-        subtitle: 'Casos reales salidos de nuestro laboratorio, organizados por tipo de carilla. Toca cualquier foto para verla en grande.',
+        subtitle:
+          'Casos reales salidos de nuestro laboratorio, organizados por tipo de carilla. Desliza cada galería o usa las flechas, y toca una foto para verla en grande.',
         photos: 'fotos',
         back: 'Volver al inicio',
         nav: 'Secciones de la biblioteca',
-        gallery: { close: 'Cerrar galería', prev: 'Foto anterior', next: 'Foto siguiente', photo: 'Foto' },
+        gallery: {
+          close: 'Cerrar galería',
+          prev: 'Foto anterior',
+          next: 'Foto siguiente',
+          photo: 'Foto',
+        },
         view: 'Ampliar foto',
         work: 'trabajo',
       }
     : {
         label: 'Natural Veneers · Portfolio',
         title: 'Work library',
-        subtitle: 'Real cases from our lab, organized by veneer type. Tap any photo to see it full size.',
+        subtitle:
+          'Real cases from our lab, organized by veneer type. Swipe each gallery or use the arrows, and tap a photo to see it full size.',
         photos: 'photos',
         back: 'Back to home',
         nav: 'Library sections',
-        gallery: { close: 'Close gallery', prev: 'Previous photo', next: 'Next photo', photo: 'Photo' },
+        gallery: {
+          close: 'Close gallery',
+          prev: 'Previous photo',
+          next: 'Next photo',
+          photo: 'Photo',
+        },
         view: 'Enlarge photo',
         work: 'case',
       }
@@ -140,9 +152,14 @@ export default function Library() {
       {LIBRARY.map((s) => {
         const title = es ? s.titleEs : s.titleEn
         return (
-          <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`} className="scroll-mt-32 py-20 px-6 border-b border-gold/10 last:border-b-0">
-            <div className="max-w-7xl mx-auto">
-              <div className="grid md:grid-cols-[1fr_auto] gap-6 items-end mb-12">
+          <section
+            key={s.id}
+            id={s.id}
+            aria-labelledby={`${s.id}-title`}
+            className="scroll-mt-32 py-16 md:py-20 border-b border-gold/10 last:border-b-0"
+          >
+            <div className="max-w-7xl mx-auto px-6">
+              <div className="grid md:grid-cols-[1fr_auto] gap-6 items-end mb-10">
                 <div>
                   <div className="flex items-baseline gap-4 mb-4">
                     <span className="font-display text-4xl text-gold/40 leading-none">{s.num}</span>
@@ -159,37 +176,18 @@ export default function Library() {
                   {String(s.photos.length).padStart(2, '0')} {L.photos}
                 </p>
               </div>
-
-              <div className="columns-2 lg:columns-3 gap-3 sm:gap-4">
-                {s.photos.map((p, i) => (
-                  <motion.button
-                    key={p.src}
-                    type="button"
-                    onClick={() => setOpened({ section: s.id, index: i })}
-                    aria-haspopup="dialog"
-                    aria-label={`${L.view}: ${title} — ${L.work} ${i + 1}`}
-                    initial={{ opacity: 0, y: 24 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: '-60px' }}
-                    transition={{ duration: 0.7, ease, delay: (i % 3) * 0.06 }}
-                    className="group relative block w-full mb-3 sm:mb-4 break-inside-avoid overflow-hidden border border-gold/10 hover:border-gold/40 bg-jet cursor-zoom-in transition-colors duration-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
-                  >
-                    <Image
-                      src={p.src}
-                      alt={`${title} — ${L.work} ${i + 1}`}
-                      width={p.w}
-                      height={p.h}
-                      sizes="(max-width: 1024px) 50vw, 33vw"
-                      className="w-full h-auto transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
-                    />
-                    <span className="absolute inset-0 bg-gradient-to-t from-void/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                    <span className="absolute bottom-3 left-3 font-body text-[10px] tracking-[0.2em] text-cream/90 uppercase tabular-nums opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                      {String(i + 1).padStart(2, '0')} / {String(s.photos.length).padStart(2, '0')}
-                    </span>
-                  </motion.button>
-                ))}
-              </div>
             </div>
+
+            {/* Galería horizontal a todo el ancho */}
+            <LibraryRow
+              photos={s.photos}
+              title={title}
+              work={L.work}
+              viewLabel={L.view}
+              paused={opened !== null}
+              onOpen={(i) => setOpened({ section: s.id, index: i })}
+              labels={{ prev: L.gallery.prev, next: L.gallery.next }}
+            />
           </section>
         )
       })}
@@ -213,7 +211,10 @@ export default function Library() {
             title={title}
             number={s.num}
             startIndex={opened?.section === s.id ? opened.index : 0}
-            photos={s.photos.map((p, i) => ({ src: p.src, alt: `${title} — ${L.work} ${i + 1}` }))}
+            photos={s.photos.map((p, i) => ({
+              src: p.src,
+              alt: `${title} — ${L.work} ${i + 1}`,
+            }))}
             labels={L.gallery}
           />
         )
