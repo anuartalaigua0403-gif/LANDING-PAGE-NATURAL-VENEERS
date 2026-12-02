@@ -1,9 +1,10 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { motion, useInView } from 'framer-motion'
+import { motion, useInView, type MotionStyle } from 'framer-motion'
 import { formatWhatsAppUrl } from '@/lib/utils'
 import { WA_FORMACION, WA_MSG_FORMACION } from '@/lib/whatsapp'
+import Talents from '@/components/entrena/Talents'
 
 const ease = [0.16, 1, 0.3, 1] as const
 
@@ -134,7 +135,7 @@ function Reveal({
     <motion.div
       ref={ref}
       className={className}
-      style={style}
+      style={style as MotionStyle}
       initial={{ opacity: 0, y: 32 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.8, ease, delay }}
@@ -370,78 +371,7 @@ export default function EntrenaPage() {
         </div>
       </section>
 
-      <section className="py-32 px-6 bg-jet/20 border-y border-gold/10">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid md:grid-cols-2 gap-16 lg:gap-24 items-center">
-            <Reveal className="relative w-full max-w-md mx-auto md:max-w-none">
-              <div className="relative aspect-[2/3] w-full bg-void border border-gold/20 overflow-hidden">
-                <img
-                  src="/img/training/yesid-guerrero-retrato.jpg"
-                  alt="Yesid Guerrero — Director Técnico Natural Veneers"
-                  width={1024}
-                  height={1536}
-                  loading="lazy"
-                  className="w-full h-full object-cover object-center"
-                />
-                <div className="absolute top-0 left-0 w-12 h-12 border-t-2 border-l-2 border-gold" />
-                <div className="absolute bottom-0 right-0 w-12 h-12 border-b-2 border-r-2 border-gold" />
-              </div>
-              <motion.div
-                className="absolute -bottom-6 -right-2 sm:-right-6 md:-right-8 bg-void border border-gold/30 p-5 backdrop-blur-sm"
-                initial={{ opacity: 0, scale: 0.8 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.4, duration: 0.6, ease: [0.34, 1.56, 0.64, 1] as const }}
-              >
-                <div className="font-display text-3xl text-gold leading-none mb-1">8+</div>
-                <div className="font-body text-[10px] tracking-widest text-mist/60 uppercase">Años de Maestría</div>
-              </motion.div>
-            </Reveal>
-
-            <div>
-              <Reveal><div className="flex items-center gap-3 mb-4"><div className="w-8 h-px bg-gold" /><span className="font-body text-xs tracking-[0.25em] text-gold uppercase">Instructor Principal</span></div></Reveal>
-              <Reveal delay={0.1}>
-                <h2 className="font-display text-4xl md:text-5xl text-cream mb-1">Yesid Guerrero</h2>
-                <p className="font-body text-sm text-gold/65 tracking-[0.15em] uppercase mb-8">Ceramista Master · Fundador &amp; Director Técnico</p>
-              </Reveal>
-              <Reveal delay={0.2}>
-                <p className="font-body text-mist/70 leading-relaxed mb-5">
-                  Con más de <strong className="text-cream font-medium">8 años de experiencia</strong> en laboratorio dental de alta estética en Colombia, Yesid Guerrero ha construido su dominio técnico visitando los centros de formación cerámica más exigentes del mundo. Su filosofía es clara:{' '}
-                  <em className="text-gold/80 not-italic">ningún ceramista ni odontólogo debería conformarse con resultados mediocres cuando la técnica correcta está disponible.</em>
-                </p>
-                <p className="font-body text-mist/70 leading-relaxed mb-5">
-                  Fundó Natural Veneers SAS en Barranquilla con la convicción de que Colombia puede —y debe— producir cerámica dental reconocida a nivel mundial. Hoy exporta trabajo a más de{' '}
-                  <strong className="text-cream font-medium">12 países</strong>, incluyendo clientes en Miami y Brasil, y replica ese mismo estándar en cada sesión de entrenamiento.
-                </p>
-                <p className="font-body text-mist/70 leading-relaxed mb-10">
-                  Sus entrenamientos son conocidos por una premisa: los cupos se agotan antes de que se abra la convocatoria pública. Porque quienes ya han pasado por sus manos, regresan y traen colegas.
-                </p>
-              </Reveal>
-              <Reveal delay={0.3}>
-                <h3 className="font-body text-xs tracking-[0.2em] text-gold/55 uppercase mb-5">Formación &amp; Reconocimiento Internacional</h3>
-                <div className="space-y-5">
-                  {INTERNATIONAL.map((item, i) => (
-                    <motion.div
-                      key={item.country}
-                      className="flex items-start gap-4 border-l-2 border-gold/20 pl-5 hover:border-gold/50 transition-colors duration-300"
-                      initial={{ opacity: 0, x: -20 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ delay: 0.4 + i * 0.12, duration: 0.6, ease }}
-                    >
-                      <span className="text-2xl mt-0.5">{item.flag}</span>
-                      <div>
-                        <div className="font-body text-sm text-cream font-medium mb-1">{item.country}</div>
-                        <div className="font-body text-xs text-mist/40 leading-relaxed">{item.desc}</div>
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
-              </Reveal>
-            </div>
-          </div>
-        </div>
-      </section>
+      <Talents international={INTERNATIONAL} />
 
       <section className="py-32 px-6">
         <div className="max-w-7xl mx-auto">
