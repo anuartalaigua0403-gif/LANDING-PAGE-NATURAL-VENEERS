@@ -100,6 +100,8 @@ export type ShopProduct = {
   price: string
   checkoutUrl: string
   salesUrl?: string
+  /** true = la imagen es una portada vertical: se muestra completa, sin recortar */
+  cover?: boolean
 }
 
 // Productos disponibles en Hotmart (se compran directo en el checkout de Hotmart)
@@ -112,6 +114,16 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     price: '$55,467',
     checkoutUrl: 'https://pay.hotmart.com/C108135779I',
     salesUrl: 'https://go.hotmart.com/C108135779I',
+  },
+  {
+    type: 'eBook',
+    title: 'Microestratificación en disilicato de litio',
+    desc: 'Por Yesid Guerrero. Cómo aplicar capas finas de cerámica sobre una estructura de disilicato de litio (Amber) para lograr profundidad, translucidez y naturalidad con espesores mínimos. [POR CONFIRMAR — descripción final]',
+    image: '/img/academia/ebook-microestratificacion-disilicato.jpg',
+    cover: true,
+    // [POR CONFIRMAR] Precio y enlaces de Hotmart. Mientras checkoutUrl sea '', el botón muestra "Próximamente".
+    price: '',
+    checkoutUrl: '',
   },
 ]
 
