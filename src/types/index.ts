@@ -19,6 +19,8 @@ export interface ProcessStep {
   image: string
   /** CSS object-position para encuadrar la foto (ej. '50% 40%') */
   focus?: string
+  /** Fotos que se abren en carrusel al tocar la imagen del paso */
+  gallery?: { src: string; altEs: string; altEn: string }[]
 }
 
 export interface FAQItem {

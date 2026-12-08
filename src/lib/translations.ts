@@ -216,6 +216,10 @@ export const PROCESS_STEPS: ProcessStep[] = [
     descEn: 'We analyze the clinical case with smile design software. Every case is unique.',
     image: '/img/diseno-digital-3d.jpg',
     focus: '50% 35%',
+    gallery: [
+      { src: '/img/diseno-digital-3d.jpg', altEs: 'Diseño digital 3D de la sonrisa', altEn: '3D digital smile design' },
+      { src: '/img/diseno-digital.jpg', altEs: 'Diseño CAD de la rehabilitación sobre el modelo digital', altEn: 'CAD design of the restoration on the digital model' },
+    ],
   },
   {
     number: '02',
@@ -225,6 +229,11 @@ export const PROCESS_STEPS: ProcessStep[] = [
     descEn: 'Our ceramists apply each porcelain layer under microscopic magnification.',
     image: '/img/estratificacion.jpg',
     focus: '50% 40%',
+    gallery: [
+      { src: '/img/estratificacion.jpg', altEs: 'Estratificación de porcelana capa por capa', altEn: 'Layer-by-layer porcelain stratification' },
+      { src: '/img/proceso-2.jpg', altEs: 'Mapeo de color sobre el modelo antes de estratificar', altEn: 'Color mapping on the model before layering' },
+      { src: '/img/proceso-3.jpg', altEs: 'Pincel con porcelana para la estratificación', altEn: 'Brush loaded with porcelain for layering' },
+    ],
   },
   {
     number: '03',
@@ -234,6 +243,12 @@ export const PROCESS_STEPS: ProcessStep[] = [
     descEn: 'Exhaustive review of morphology, color, and translucency before dispatch.',
     image: '/img/control-final.jpg',
     focus: '50% 55%',
+    gallery: [
+      { src: '/img/control-calidad-1.jpg', altEs: 'Control de calidad: ajuste final de la restauración', altEn: 'Quality control: final adjustment of the restoration' },
+      { src: '/img/control-calidad-2.jpg', altEs: 'Revisión de morfología y translucidez bajo luz controlada', altEn: 'Morphology and translucency check under controlled light' },
+      { src: '/img/control-calidad-3.jpg', altEs: 'Inspección a contraluz de la carilla cerámica', altEn: 'Backlit inspection of the ceramic veneer' },
+      { src: '/img/control-final.jpg', altEs: 'Control final en el laboratorio Natural Veneers', altEn: 'Final check at the Natural Veneers lab' },
+    ],
   },
 ]
 
