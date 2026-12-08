@@ -121,9 +121,8 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     desc: 'Por Yesid Guerrero. Cómo aplicar capas finas de cerámica sobre una estructura de disilicato de litio (Amber) para lograr profundidad, translucidez y naturalidad con espesores mínimos. [POR CONFIRMAR — descripción final]',
     image: '/img/academia/ebook-microestratificacion-disilicato.jpg',
     cover: true,
-    // [POR CONFIRMAR] Precio y enlaces de Hotmart. Mientras checkoutUrl sea '', el botón muestra "Próximamente".
-    price: '',
-    checkoutUrl: '',
+    price: 'USD $60',
+    checkoutUrl: 'https://pay.hotmart.com/A108859840A',
   },
 ]
 
