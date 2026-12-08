@@ -265,14 +265,28 @@ export default function AcademiaPage() {
               <Reveal key={p.title} delay={i * 0.08}>
                 <article className="nv-module group h-full flex flex-col overflow-hidden">
                   <div className="relative aspect-[16/10] overflow-hidden">
-                    <Image src={p.image} alt={p.title} fill sizes="(max-width: 640px) 100vw, 420px" className="object-cover transition-transform duration-700 group-hover:scale-105" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-void/80 via-transparent to-transparent" />
+                    {p.cover ? (
+                      <>
+                        {/* Portada vertical: fondo difuminado + portada completa al centro */}
+                        <Image src={p.image} alt="" aria-hidden fill sizes="420px" className="object-cover scale-125 blur-2xl opacity-50" />
+                        <div className="absolute inset-0 bg-void/40" />
+                        <div className="absolute inset-y-4 left-1/2 -translate-x-1/2 aspect-[2/3] shadow-[0_20px_50px_rgba(0,0,0,0.7)] transition-transform duration-700 group-hover:scale-[1.04]">
+                          <Image src={p.image} alt={`Portada del ebook ${p.title}`} fill sizes="200px" className="object-cover" />
+                        </div>
+                      </>
+                    ) : (
+                      <Image src={p.image} alt={p.title} fill sizes="(max-width: 640px) 100vw, 420px" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-void/80 via-transparent to-transparent pointer-events-none" />
                     <span className="absolute top-4 left-4 px-3 py-1 bg-gold text-void font-body text-[10px] font-semibold tracking-[0.25em] uppercase">{p.type}</span>
                   </div>
                   <div className="p-7 flex flex-col flex-1">
                     <h3 className="font-display text-3xl leading-tight mb-3">{p.title}</h3>
                     <p className="font-body text-sm text-mist/70 leading-relaxed mb-6 flex-1">{p.desc}</p>
-                    <p className="font-body text-xs tracking-[0.2em] uppercase text-gold mb-6">Precio: {p.price}</p>
+                    <p className="font-body text-xs tracking-[0.2em] uppercase text-gold mb-6">
+                      {p.price ? `Precio: ${p.price}` : 'Precio: próximamente'}
+                    </p>
+                    {p.checkoutUrl ? (
                     <a
                       href={p.checkoutUrl}
                       target="_blank"
@@ -284,6 +298,14 @@ export default function AcademiaPage() {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                       </svg>
                     </a>
+                    ) : (
+                      <span
+                        aria-disabled="true"
+                        className="inline-flex items-center justify-center px-6 py-4 text-xs font-body font-semibold tracking-[0.18em] uppercase border border-gold/40 text-gold/80 cursor-default"
+                      >
+                        Próximamente
+                      </span>
+                    )}
                     {p.salesUrl && (
                       <a href={p.salesUrl} target="_blank" rel="noopener noreferrer" className="mt-4 text-center font-body text-xs tracking-[0.2em] uppercase text-mist/70 hover:text-gold transition-colors">
                         Ver más detalles
